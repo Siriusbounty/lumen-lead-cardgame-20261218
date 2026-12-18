@@ -1,8 +1,8 @@
 # Lumen & Lead — The Stained-Glass Card Duel
 
-[![make.fun rank](https://make.fun/badge/best-card-game-20261218-0000/Siriusbounty/lumen-lead-cardgame-20261218/rank.svg)](https://make.fun/c/best-card-game-20261218-0000)
-[![make.fun reward pool](https://make.fun/badge/best-card-game-20261218-0000/Siriusbounty/lumen-lead-cardgame-20261218/reward.svg)](https://make.fun/c/best-card-game-20261218-0000)
-[![make.fun card game bounty](https://img.shields.io/badge/make.fun-best%20card%20game%20%24100-f6c453)](https://make.fun/c/best-card-game-20261218-0000)
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/Siriusbounty/lumen-lead-cardgame-20261218/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/Siriusbounty/lumen-lead-cardgame-20261218/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
 A complete, original card game for the make.fun bounty
 [Make the best card game](https://make.fun/c/best-card-game-20261218-0000).
