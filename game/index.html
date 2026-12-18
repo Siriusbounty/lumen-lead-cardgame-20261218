@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen &amp; Lead — The Stained-Glass Card Duel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #0a0a24 radial-gradient(1100px 620px at 50% -10%, #2b2560 0%, #141238 45%, #07071c 100%);
+    color: #f3e9cf; overflow: hidden; user-select: none;
+  }
+  #stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; overflow: hidden;
+    background:
+      radial-gradient(700px 420px at 50% 38%, rgba(255,190,90,.14), transparent 65%),
+      repeating-linear-gradient(90deg, rgba(255,215,140,.035) 0 2px, transparent 2px 128px),
+      linear-gradient(180deg, #171442 0%, #0d0c30 55%, #08081f 100%);
+    box-shadow: inset 0 0 0 3px #8a6a2f, inset 0 0 90px rgba(0,0,0,.75);
+  }
+  .gold { color: #f6c453; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- shared glass card ---------- */
+  .card {
+    position: relative; border: 3px solid #191426; border-radius: 14px 14px 10px 10px;
+    box-shadow: 0 10px 22px rgba(0,0,0,.55), inset 0 0 0 2px rgba(246,196,83,.55), inset 0 -26px 34px rgba(0,0,0,.35);
+    color: #fff8e6; overflow: hidden; flex: none;
+  }
+  .card::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,.05) 34%, transparent 55%),
+                repeating-linear-gradient(45deg, rgba(10,8,30,.16) 0 2px, transparent 2px 26px),
+                repeating-linear-gradient(-45deg, rgba(10,8,30,.16) 0 2px, transparent 2px 26px);
+    pointer-events: none; }
+  .card .arch { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); }
+  .card .cname { position: absolute; left: 4px; right: 4px; bottom: 50px; text-align: center;
+    font-size: 16px; font-weight: bold; letter-spacing: .4px; text-shadow: 0 2px 4px rgba(0,0,0,.8); }
+  .card .csuit { position: absolute; left: 4px; right: 4px; bottom: 34px; text-align: center;
+    font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: #ffe9b0; text-shadow: 0 1px 3px #000; }
+  .card .cmix { position: absolute; left: 6px; right: 6px; bottom: 5px; text-align: center;
+    font-size: 9.5px; line-height: 1.3; font-style: italic; color: rgba(255,248,230,.92); text-shadow: 0 1px 3px #000; }
+  .card .light { position: absolute; top: 7px; right: 8px; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #fff6cf, #f6c453 58%, #b97e1e);
+    border: 2px solid #191426; color: #3a2403; font-size: 19px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px rgba(246,196,83,.85); }
+  .card .cost { position: absolute; top: 10px; left: 9px; display: flex; gap: 3px; }
+  .card .cost i { width: 11px; height: 11px; transform: rotate(45deg); background: #ffe9b0;
+    border: 2px solid #191426; box-shadow: 0 0 7px rgba(255,233,176,.9); }
+  .card .key { position: absolute; top: 30px; left: 9px; font-size: 11px; color: #ffe9b0;
+    border: 1px solid rgba(255,233,176,.7); border-radius: 4px; padding: 0 4px; background: rgba(10,8,30,.45); }
+
+  /* ---------- title screen ---------- */
+  #title-screen { position: absolute; inset: 0; display: none; }
+  #rose-window { position: absolute; right: 46px; top: 42px; width: 560px; height: 560px;
+    filter: drop-shadow(0 0 34px rgba(255,180,80,.35)); }
+  #title-copy { position: absolute; left: 64px; top: 74px; width: 610px; z-index: 3; }
+  #title-copy .kicker { letter-spacing: 5px; font-size: 15px; color: #f6c453; text-transform: uppercase; }
+  #title-copy h1 { font-size: 92px; line-height: .98; margin: 10px 0 4px; color: #fff3d6;
+    text-shadow: 0 4px 0 #5a3d08, 0 10px 34px rgba(0,0,0,.8); }
+  #title-copy h2 { font-size: 27px; font-weight: normal; font-style: italic; color: #d9c9ff; margin-bottom: 18px; }
+  #title-copy p { font-size: 18px; line-height: 1.45; color: #efe4c8; width: 540px; }
+  #title-copy p b { color: #f6c453; }
+  .rule-chips { display: flex; gap: 10px; margin: 20px 0 24px; flex-wrap: wrap; width: 580px; }
+  .rule-chips span { border: 1px solid rgba(246,196,83,.65); border-radius: 999px; padding: 6px 14px;
+    font-size: 14px; background: rgba(20,16,54,.72); color: #ffe9b0; }
+  #start-btn { font-size: 24px; letter-spacing: 2px; padding: 14px 42px; border-radius: 999px;
+    border: 3px solid #191426; color: #2c1c02; font-weight: bold;
+    background: linear-gradient(180deg, #ffe9a8, #f6c453 55%, #c98f24);
+    box-shadow: 0 8px 26px rgba(246,196,83,.45), inset 0 1px 0 #fff8e0; }
+  #start-btn:hover { filter: brightness(1.08); }
+  #title-fan { position: absolute; left: 76px; bottom: -34px; display: flex; z-index: 2; }
+  #title-fan .card { width: 134px; height: 188px; margin-right: -30px; }
+  #title-fan .card:nth-child(1) { transform: rotate(-11deg) translateY(16px); }
+  #title-fan .card:nth-child(2) { transform: rotate(-4deg); }
+  #title-fan .card:nth-child(3) { transform: rotate(4deg); }
+  #title-fan .card:nth-child(4) { transform: rotate(11deg) translateY(16px); }
+  #title-keys { position: absolute; right: 64px; bottom: 26px; font-size: 14px; color: #cbbd93; z-index: 3;
+    background: rgba(10,8,32,.66); border: 1px solid rgba(246,196,83,.4); border-radius: 10px; padding: 8px 14px; }
+
+  /* ---------- table ---------- */
+  #table-screen { position: absolute; inset: 0; display: none; padding: 10px 22px 8px; }
+  #hud { display: flex; align-items: center; gap: 16px; height: 58px; }
+  .score-box { min-width: 196px; text-align: center; border: 2px solid #8a6a2f; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(38,30,84,.92), rgba(16,13,44,.92)); padding: 4px 12px 6px; }
+  .score-box .who { font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase; color: #d9c9ff; }
+  .score-box .pts { font-size: 30px; font-weight: bold; line-height: 1; color: #fff3d6; }
+  .score-box .pts small { font-size: 14px; color: #f6c453; letter-spacing: 1px; }
+  #commission-box { flex: 1; text-align: center; border: 2px dashed rgba(246,196,83,.75); border-radius: 12px;
+    background: rgba(24,18,60,.8); padding: 5px 10px 7px; }
+  #commission-box .label { font-size: 11px; letter-spacing: 3px; color: #f6c453; text-transform: uppercase; }
+  #commission-text { font-size: 21px; font-weight: bold; color: #fff3d6; }
+  #round-box { text-align: center; min-width: 118px; }
+  #round-text { font-size: 21px; font-weight: bold; color: #fff3d6; }
+  #energy-pips { font-size: 17px; color: #f6c453; letter-spacing: 3px; }
+  #end-turn-btn { font-size: 17px; font-weight: bold; letter-spacing: 1px; padding: 12px 22px; border-radius: 999px;
+    border: 3px solid #191426; color: #2c1c02; background: linear-gradient(180deg, #ffe9a8, #f6c453 55%, #c98f24);
+    box-shadow: 0 6px 18px rgba(246,196,83,.4); }
+  #end-turn-btn:disabled { filter: grayscale(.7) brightness(.65); cursor: default; }
+
+  #opponent-row { display: flex; align-items: center; gap: 12px; height: 86px; margin-top: 2px; }
+  #opponent-row .opp-label { width: 150px; font-size: 13px; letter-spacing: 1.6px; color: #d9c9ff;
+    text-transform: uppercase; line-height: 1.5; }
+  #opponent-hand { display: flex; gap: 8px; align-items: center; }
+  .mini-card { width: 62px; height: 82px; border-radius: 9px; }
+  .mini-card .cname { font-size: 9px; bottom: 5px; line-height: 1.15; }
+  .mini-card .csuit { display: none; }
+  .mini-card .cmix { display: none; }
+  .mini-card .light { width: 22px; height: 22px; font-size: 13px; top: 4px; right: 4px; }
+  .mini-card .cost i { width: 7px; height: 7px; }
+  .mini-card .arch { top: 16px; }
+  .card-back { width: 62px; height: 82px; border-radius: 9px; border: 3px solid #191426; flex: none;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(246,196,83,.95) 0 9px, rgba(214,69,96,.85) 10px 17px, rgba(59,91,219,.85) 18px 26px, transparent 27px),
+      repeating-linear-gradient(45deg, rgba(246,196,83,.35) 0 2px, transparent 2px 14px),
+      linear-gradient(160deg, #332a72, #171238);
+    box-shadow: inset 0 0 0 2px rgba(246,196,83,.6), 0 6px 14px rgba(0,0,0,.5); }
+  #log-line { flex: 1; text-align: right; font-style: italic; font-size: 16px; color: #e8dcbb; padding-right: 6px; }
+
+  #window-columns { display: flex; gap: 18px; height: 296px; margin-top: 4px; }
+  .column { flex: 1; border: 3px solid #241c14; border-radius: 110px 110px 12px 12px; position: relative;
+    background: radial-gradient(300px 200px at 50% 88%, rgba(255,190,90,.13), transparent 70%),
+                linear-gradient(180deg, rgba(46,38,102,.55), rgba(12,10,38,.88));
+    box-shadow: inset 0 0 0 2px rgba(246,196,83,.5), inset 0 0 46px rgba(0,0,0,.65);
+    padding: 42px 14px 10px; cursor: pointer; overflow: hidden; }
+  .column::after { content: "✦"; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    font-size: 74px; color: rgba(246,196,83,.13); pointer-events: none; }
+  .column:hover { box-shadow: inset 0 0 0 2px #f6c453, inset 0 0 46px rgba(0,0,0,.65), 0 0 22px rgba(246,196,83,.35); }
+  .column .col-name { position: absolute; top: 9px; left: 0; right: 0; text-align: center;
+    font-size: 15px; letter-spacing: 4px; color: #ffe9b0; text-transform: uppercase; }
+  .column .col-key { position: absolute; top: 8px; right: 16px; font-size: 12px; color: #0d0c30;
+    background: #f6c453; border-radius: 5px; padding: 1px 7px; font-weight: bold; }
+  .panel { position: relative; height: 52px; margin-top: -13px; border: 3px solid #191426; border-radius: 10px;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #fff8e6;
+    box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5); overflow: hidden; }
+  .panel:first-of-type { margin-top: 0; }
+  .panel::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(255,255,255,.34), transparent 45%); pointer-events: none; }
+  .panel .p-owner { font-size: 11px; font-weight: bold; letter-spacing: 1px; border-radius: 999px;
+    padding: 2px 8px; background: rgba(10,8,30,.62); border: 1px solid rgba(255,233,176,.8); flex: none; }
+  .panel .p-name { font-size: 17px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,.75); flex: 1; }
+  .panel .p-mix { font-size: 13px; font-style: italic; color: #ffe9b0; text-shadow: 0 1px 3px #000; }
+  .panel .p-light { font-size: 19px; font-weight: bold; color: #fff3d6; text-shadow: 0 0 10px rgba(246,196,83,.95); }
+  .panel.ai-panel { filter: saturate(.82) brightness(.86); }
+  .column .empty-note { text-align: center; color: rgba(233,220,187,.55); font-style: italic; margin-top: 74px; font-size: 15px; }
+
+  #combo-banner { position: absolute; left: 50%; top: 330px; transform: translateX(-50%) rotate(-2deg);
+    font-size: 31px; font-weight: bold; letter-spacing: 2px; color: #fff3d6; z-index: 6; display: none; white-space: nowrap;
+    background: linear-gradient(90deg, transparent, rgba(90,40,140,.92) 18%, rgba(190,60,110,.92) 82%, transparent);
+    padding: 8px 64px; text-shadow: 0 3px 8px rgba(0,0,0,.8); border-top: 2px solid #f6c453; border-bottom: 2px solid #f6c453; }
+
+  #hand-row { display: flex; align-items: flex-end; gap: 14px; height: 218px; margin-top: 6px; }
+  #hand-label { width: 104px; font-size: 13px; letter-spacing: 1.6px; color: #ffe9b0; text-transform: uppercase;
+    line-height: 1.6; padding-bottom: 14px; }
+  #player-hand { display: flex; gap: 14px; flex: 1; justify-content: center; }
+  #player-hand .card { width: 158px; height: 212px; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
+  #player-hand .card:hover { transform: translateY(-12px); }
+  #player-hand .card.selected { transform: translateY(-24px) scale(1.045);
+    box-shadow: 0 18px 34px rgba(0,0,0,.6), 0 0 0 3px #f6c453, 0 0 30px rgba(246,196,83,.75); }
+  #player-hand .card.unaffordable { filter: grayscale(.55) brightness(.62); }
+  #hint-line { height: 26px; text-align: center; font-size: 14px; color: #cbbd93; padding-top: 4px; }
+
+  /* ---------- win / loss overlay ---------- */
+  #end-screen { position: absolute; inset: 0; display: none; z-index: 10;
+    background: radial-gradient(760px 500px at 50% 42%, rgba(30,22,80,.88), rgba(5,4,20,.96)); }
+  #end-rose { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); width: 430px; height: 430px; }
+  #end-screen.loss #end-rose { filter: grayscale(.75) brightness(.55); }
+  #end-copy { position: absolute; left: 0; right: 0; top: 448px; text-align: center; }
+  #end-title { font-size: 64px; color: #fff3d6; text-shadow: 0 4px 0 #5a3d08, 0 10px 30px rgba(0,0,0,.85); }
+  #end-screen.loss #end-title { color: #cfc6e8; text-shadow: 0 4px 0 #241c44, 0 10px 30px rgba(0,0,0,.9); }
+  #end-score { font-size: 27px; margin: 8px 0 4px; color: #ffe9b0; }
+  #end-flavour { font-size: 17px; font-style: italic; color: #d9c9ff; margin-bottom: 16px; }
+  #again-btn { font-size: 20px; font-weight: bold; letter-spacing: 2px; padding: 12px 38px; border-radius: 999px;
+    border: 3px solid #191426; color: #2c1c02; background: linear-gradient(180deg, #ffe9a8, #f6c453 55%, #c98f24);
+    box-shadow: 0 8px 24px rgba(246,196,83,.4); }
+  #test-result { position: absolute; left: 18px; top: 14px; z-index: 20; display: none;
+    background: #0c2b16; color: #b6ffc9; border: 2px solid #3fae62; border-radius: 10px;
+    font-family: monospace; font-size: 17px; padding: 10px 16px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="test-result"></div>
+
+  <section id="title-screen">
+    <div id="rose-window"></div>
+    <div id="title-copy">
+      <div class="kicker">A card duel in coloured light</div>
+      <h1>LUMEN<br>&amp; LEAD</h1>
+      <h2>The Stained-Glass Card Duel</h2>
+      <p>Stack translucent glass cards in the cathedral windows. Where colours overlap they
+         <b>mix</b> — Ruby over Sapphire blooms <b>Violet</b> — and a mix that matches the
+         round's <b>Commission</b> blazes with bonus Light. Outshine the Master Glazier in 6 rounds.</p>
+      <div class="rule-chips">
+        <span>4 glass colours</span><span>4 leaded shapes</span><span>3 windows to stack</span>
+        <span>Colour mixes = bonus Light</span><span>6 rounds vs the Master Glazier</span>
+      </div>
+      <button id="start-btn">BEGIN THE DUEL</button>
+    </div>
+    <div id="title-fan"></div>
+    <div id="title-keys">Mouse: click a card, then a window &nbsp;·&nbsp; Keys 1–5 pick · Q W E place · Enter ends turn · R restarts</div>
+  </section>
+
+  <section id="table-screen">
+    <div id="hud">
+      <div class="score-box"><div class="who">You · Apprentice</div><div class="pts" id="player-score">0 <small>LIGHT</small></div></div>
+      <div id="commission-box"><div class="label">Commission — mix this colour</div><div id="commission-text">Violet · +4 Light</div></div>
+      <div id="round-box"><div id="round-text">Round 1 / 6</div><div id="energy-pips">◆◆◆</div></div>
+      <div class="score-box"><div class="who">Master Glazier</div><div class="pts" id="ai-score">0 <small>LIGHT</small></div></div>
+      <button id="end-turn-btn">END TURN ⏎</button>
+    </div>
+
+    <div id="opponent-row">
+      <div class="opp-label">Master<br>Glazier's hand</div>
+      <div id="opponent-hand"></div>
+      <div id="log-line">The glazier watches your first pane…</div>
+    </div>
+
+    <div id="window-columns"></div>
+    <div id="combo-banner"></div>
+
+    <div id="hand-row">
+      <div id="hand-label">Your hand<br><span class="gold">pick a card,<br>then a window</span></div>
+      <div id="player-hand"></div>
+      <div style="width:104px"></div>
+    </div>
+    <div id="hint-line">Keys 1–5 select a card · Q / W / E stack it in West / Nave / East · Enter ends your turn · R restarts · mixes beat raw Light</div>
+  </section>
+
+  <section id="end-screen">
+    <div id="end-rose"></div>
+    <div id="end-copy">
+      <div id="end-title">THE WINDOW BLAZES</div>
+      <div id="end-score">You 34 Light — Master Glazier 27 Light</div>
+      <div id="end-flavour">Dawn pours through your glass. The commission is yours.</div>
+      <button id="again-btn">PLAY AGAIN (R)</button>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* Lumen & Lead — a stained-glass card game.
+   Translucent colour cards stack in three cathedral windows; overlapping
+   colours mix into new hues, and matching the Commission mix scores bonus
+   Light against the Master Glazier over six rounds. */
+
+const GLASS_COLORS = {
+  Ruby:    { deep: "#8f1230", bright: "#e83a5f", glow: "rgba(232,58,95,.75)" },
+  Sapphire:{ deep: "#1d47a8", bright: "#4a82f0", glow: "rgba(74,130,240,.8)" },
+  Amber:   { deep: "#9a5a06", bright: "#f2a81d", glow: "rgba(242,168,29,.8)" },
+  Verdant: { deep: "#0d5c3a", bright: "#1fae6b", glow: "rgba(31,174,107,.75)" },
+};
+const COLOR_NAMES = Object.keys(GLASS_COLORS);
+const SHAPES = ["Arch", "Rose", "Spear", "Halo"];
+const MIX_TABLE = {
+  "Ruby+Sapphire": "Violet", "Amber+Ruby": "Ember", "Ruby+Verdant": "Umber",
+  "Amber+Sapphire": "Verdant Glow", "Sapphire+Verdant": "Lagoon", "Amber+Verdant": "Chartreuse",
+};
+const MIX_HUES = {
+  "Violet": "#8b3fd9", "Ember": "#e8641d", "Umber": "#7a4a21",
+  "Verdant Glow": "#37c978", "Lagoon": "#14919b", "Chartreuse": "#a8c61a", "Resonance": "#f6c453",
+};
+const CARD_NAMES = {
+  "Ruby Arch": "Martyr's Arch", "Ruby Rose": "Blood Rose", "Ruby Spear": "Crimson Spear", "Ruby Halo": "Ember Halo",
+  "Sapphire Arch": "Pilgrim's Arch", "Sapphire Rose": "Midnight Rose", "Sapphire Spear": "River Spear", "Sapphire Halo": "Star Halo",
+  "Amber Arch": "Harvest Arch", "Amber Rose": "Honey Rose", "Amber Spear": "Sun Spear", "Amber Halo": "Dawn Halo",
+  "Verdant Arch": "Cloister Arch", "Verdant Rose": "Garden Rose", "Verdant Spear": "Thorn Spear", "Verdant Halo": "Leaf Halo",
+};
+const COLUMN_NAMES = ["West", "Nave", "East"];
+const TOTAL_ROUNDS = 6;
+const TURN_ENERGY = 3;
+const HAND_SIZE = 5;
+
+function mixColors(first, second) {
+  if (first === second) return "Resonance";
+  return MIX_TABLE[[first, second].sort().join("+")] || null;
+}
+function mixPartners(color) {
+  return COLOR_NAMES.filter((other) => other !== color)
+    .map((other) => other + "→" + mixColors(color, other)).join(" · ");
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function nextRandom() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let cardSerial = 0;
+function makeCard(color, shape, light, cost) {
+  cardSerial += 1;
+  return { id: cardSerial, color, shape, light, cost, name: CARD_NAMES[color + " " + shape] };
+}
+function createDeck(random) {
+  const deck = [];
+  for (const color of COLOR_NAMES) {
+    for (const shape of SHAPES) {
+      deck.push(makeCard(color, shape, 2 + Math.floor(random() * 3), 1 + Math.floor(random() * 2)));
+      deck.push(makeCard(color, shape, 3 + Math.floor(random() * 3), 2 + Math.floor(random() * 2)));
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+function drawUpTo(state, hand) {
+  while (hand.length < HAND_SIZE && state.deck.length > 0) hand.push(state.deck.pop());
+}
+function pickCommission(random) {
+  const mixes = Object.keys(MIX_HUES).filter((name) => name !== "Resonance");
+  return mixes[Math.floor(random() * mixes.length)];
+}
+function newGame(seed) {
+  const random = mulberry32(seed);
+  const state = {
+    random, deck: createDeck(random), round: 1, energy: TURN_ENERGY, aiEnergy: TURN_ENERGY,
+    playerScore: 0, aiScore: 0, hand: [], aiHand: [], columns: [[], [], []],
+    commission: pickCommission(random), selected: -1, phase: "player",
+    log: "The glazier watches your first pane…", banner: "",
+  };
+  drawUpTo(state, state.hand);
+  drawUpTo(state, state.aiHand);
+  return state;
+}
+function placementGain(state, card, columnIndex) {
+  const stack = state.columns[columnIndex];
+  const top = stack[stack.length - 1];
+  let gain = card.light;
+  let mix = null;
+  if (top) {
+    mix = mixColors(top.card.color, card.color);
+    if (mix === state.commission) gain += 4;
+    else if (mix === "Resonance") gain += 1;
+    else if (mix) gain += 2;
+    if (top.card.shape === card.shape) gain += 1;
+  }
+  return { gain, mix };
+}
+function placePanel(state, who, handIndex, columnIndex) {
+  const hand = who === "player" ? state.hand : state.aiHand;
+  const card = hand[handIndex];
+  if (!card) return null;
+  const energy = who === "player" ? state.energy : state.aiEnergy;
+  if (card.cost > energy) return null;
+  const { gain, mix } = placementGain(state, card, columnIndex);
+  hand.splice(handIndex, 1);
+  state.columns[columnIndex].push({ card, owner: who, mix, gain });
+  if (who === "player") { state.energy -= card.cost; state.playerScore += gain; state.selected = -1; }
+  else { state.aiEnergy -= card.cost; state.aiScore += gain; }
+  return { card, gain, mix };
+}
+function aiBestMove(state) {
+  let best = null;
+  state.aiHand.forEach((card, handIndex) => {
+    if (card.cost > state.aiEnergy) return;
+    for (let column = 0; column < 3; column++) {
+      const { gain } = placementGain(state, card, column);
+      const value = gain - card.cost * 0.4;
+      if (!best || value > best.value) best = { handIndex, column, value };
+    }
+  });
+  return best;
+}
+function aiTakeTurn(state) {
+  const moves = [];
+  let move = aiBestMove(state);
+  while (move) {
+    moves.push(placePanel(state, "ai", move.handIndex, move.column));
+    move = aiBestMove(state);
+  }
+  return moves;
+}
+function startNextRound(state) {
+  state.round += 1;
+  state.energy = TURN_ENERGY;
+  state.aiEnergy = TURN_ENERGY;
+  state.commission = pickCommission(state.random);
+  state.selected = -1;
+  state.phase = "player";
+  drawUpTo(state, state.hand);
+  drawUpTo(state, state.aiHand);
+}
+function resultFor(playerScore, aiScore) {
+  if (playerScore > aiScore) return "win";
+  if (playerScore < aiScore) return "loss";
+  return "draw";
+}
+
+/* ---------- rendering ---------- */
+function shapeIcon(shape, size, color) {
+  const paths = {
+    Arch: "M20 46 L20 22 Q20 4 35 4 Q50 4 50 22 L50 46 Z",
+    Rose: "M35 6 a9 9 0 1 1 -0.01 0 M35 16 a10 10 0 1 0 0.01 0 M35 26 a6 6 0 1 1 -0.01 0",
+    Spear: "M35 3 L46 30 L38 30 L38 47 L32 47 L32 30 L24 30 Z",
+    Halo: "M35 8 a17 17 0 1 1 -0.01 0 M35 18 a7 7 0 1 0 0.01 0",
+  };
+  const filled = shape === "Arch" || shape === "Spear";
+  return '<svg class="arch" width="' + size + '" height="' + size * 0.72 + '" viewBox="0 0 70 50">' +
+    '<path d="' + paths[shape] + '" fill="' + (filled ? color : "none") + '" fill-opacity="0.55" ' +
+    'stroke="#ffe9b0" stroke-width="3"/></svg>';
+}
+function cardElement(card, options) {
+  const opts = options || {};
+  const glass = GLASS_COLORS[card.color];
+  const el = document.createElement("div");
+  el.className = "card" + (opts.mini ? " mini-card" : "") + (opts.extraClass ? " " + opts.extraClass : "");
+  el.style.background = "linear-gradient(165deg, " + glass.bright + " 0%, " + glass.deep + " 78%)";
+  el.style.boxShadow = "0 10px 22px rgba(0,0,0,.55), inset 0 0 0 2px rgba(246,196,83,.55), 0 0 18px " + glass.glow;
+  let pips = "";
+  for (let i = 0; i < card.cost; i++) pips += "<i></i>";
+  el.innerHTML =
+    '<div class="cost">' + pips + "</div>" +
+    (opts.keyLabel ? '<div class="key">' + opts.keyLabel + "</div>" : "") +
+    '<div class="light">' + card.light + "</div>" +
+    shapeIcon(card.shape, opts.mini ? 44 : 96, "rgba(255,248,230,.85)") +
+    '<div class="cname">' + card.name + "</div>" +
+    '<div class="csuit">' + card.color + " · " + card.shape + "</div>" +
+    '<div class="cmix">' + mixPartners(card.color) + "</div>";
+  el.title = card.name + " — " + card.color + " " + card.shape + ", Light " + card.light + ", cost " + card.cost;
+  return el;
+}
+function roseWindowSvg(petals) {
+  const hues = ["#e83a5f", "#f2a81d", "#3b6fe0", "#1fae6b", "#8b3fd9", "#e8641d"];
+  let parts = "";
+  for (let ring = 0; ring < 3; ring++) {
+    const count = petals * (ring + 1);
+    const radius = 62 + ring * 58;
+    const size = 25 + ring * 14;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + ring * 0.24;
+      const x = 280 + Math.cos(angle) * radius;
+      const y = 280 + Math.sin(angle) * radius;
+      parts += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size + '" fill="' +
+        hues[(i + ring * 2) % hues.length] + '" fill-opacity="0.82" stroke="#14102c" stroke-width="5"/>';
+    }
+  }
+  parts += '<circle cx="280" cy="280" r="52" fill="#f6c453" fill-opacity="0.95" stroke="#14102c" stroke-width="6"/>';
+  parts += '<circle cx="280" cy="280" r="26" fill="#fff3d6" stroke="#14102c" stroke-width="5"/>';
+  parts += '<circle cx="280" cy="280" r="252" fill="none" stroke="#f6c453" stroke-width="7"/>';
+  parts += '<circle cx="280" cy="280" r="206" fill="none" stroke="#14102c" stroke-width="5"/>';
+  return '<svg viewBox="0 0 560 560" width="100%" height="100%">' + parts + "</svg>";
+}
+let game = newGame(7);
+let audioContext = null;
+function chime(frequency) {
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    osc.type = "sine"; osc.frequency.value = frequency;
+    gainNode.gain.setValueAtTime(0.12, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.45);
+    osc.connect(gainNode).connect(audioContext.destination);
+    osc.start(); osc.stop(audioContext.currentTime + 0.5);
+  } catch (err) { /* sound is optional garnish */ }
+}
+function renderOpponentHand() {
+  const holder = document.getElementById("opponent-hand");
+  holder.innerHTML = "";
+  game.aiHand.forEach((card, index) => {
+    if (index < 2) holder.appendChild(cardElement(card, { mini: true }));
+    else {
+      const back = document.createElement("div");
+      back.className = "card-back";
+      back.title = "A pane the Master Glazier has not shown you";
+      holder.appendChild(back);
+    }
+  });
+}
+function renderColumns() {
+  const holder = document.getElementById("window-columns");
+  holder.innerHTML = "";
+  game.columns.forEach((stack, columnIndex) => {
+    const column = document.createElement("div");
+    column.className = "column";
+    column.innerHTML = '<div class="col-name">' + COLUMN_NAMES[columnIndex] + " Window</div>" +
+      '<div class="col-key">' + "QWE"[columnIndex] + "</div>";
+    if (stack.length === 0) {
+      const note = document.createElement("div");
+      note.className = "empty-note";
+      note.textContent = "bare lead came — lay the first pane";
+      column.appendChild(note);
+    }
+    stack.slice(-5).forEach((panel) => {
+      const glass = GLASS_COLORS[panel.card.color];
+      const el = document.createElement("div");
+      el.className = "panel" + (panel.owner === "ai" ? " ai-panel" : "");
+      const mixHue = panel.mix ? MIX_HUES[panel.mix] : null;
+      el.style.background = mixHue
+        ? "linear-gradient(90deg, " + glass.deep + ", " + mixHue + " 130%)"
+        : "linear-gradient(90deg, " + glass.bright + ", " + glass.deep + ")";
+      el.innerHTML =
+        '<span class="p-owner">' + (panel.owner === "player" ? "YOU" : "GLAZIER") + "</span>" +
+        '<span class="p-name">' + panel.card.name + "</span>" +
+        (panel.mix ? '<span class="p-mix">✦ ' + panel.mix + "</span>" : "") +
+        '<span class="p-light">+' + panel.gain + " Light</span>";
+      column.appendChild(el);
+    });
+    column.addEventListener("click", () => playerPlace(columnIndex));
+    holder.appendChild(column);
+  });
+}
+function renderPlayerHand() {
+  const holder = document.getElementById("player-hand");
+  holder.innerHTML = "";
+  game.hand.forEach((card, index) => {
+    const el = cardElement(card, {
+      keyLabel: String(index + 1),
+      extraClass: (index === game.selected ? "selected " : "") + (card.cost > game.energy ? "unaffordable" : ""),
+    });
+    el.addEventListener("click", () => selectCard(index));
+    holder.appendChild(el);
+  });
+}
+function renderTable() {
+  document.getElementById("player-score").innerHTML = game.playerScore + " <small>LIGHT</small>";
+  document.getElementById("ai-score").innerHTML = game.aiScore + " <small>LIGHT</small>";
+  document.getElementById("commission-text").textContent =
+    "✦ " + game.commission + " ✦  mix for +4 Light";
+  document.getElementById("commission-text").style.color = MIX_HUES[game.commission] === "#7a4a21" ? "#e8b07a" : "#fff3d6";
+  document.getElementById("round-text").textContent = "Round " + game.round + " / " + TOTAL_ROUNDS;
+  document.getElementById("energy-pips").textContent =
+    "◆".repeat(Math.max(0, game.energy)) + "◇".repeat(Math.max(0, TURN_ENERGY - game.energy)) + " energy";
+  document.getElementById("log-line").textContent = game.log;
+  const banner = document.getElementById("combo-banner");
+  if (game.banner) { banner.textContent = game.banner; banner.style.display = "block"; }
+  else banner.style.display = "none";
+  document.getElementById("end-turn-btn").disabled = game.phase !== "player";
+  renderOpponentHand();
+  renderColumns();
+  renderPlayerHand();
+}
+function showScreen(name) {
+  document.getElementById("title-screen").style.display = name === "title" ? "block" : "none";
+  document.getElementById("table-screen").style.display = name === "title" ? "none" : "block";
+  document.getElementById("end-screen").style.display = (name === "win" || name === "loss") ? "block" : "none";
+}
+function selectCard(index) {
+  if (game.phase !== "player") return;
+  game.selected = game.selected === index ? -1 : index;
+  chime(660);
+  renderTable();
+}
+function announcePlacement(who, placed, columnIndex) {
+  const whoText = who === "player" ? "You lay" : "The Glazier lays";
+  game.log = whoText + " " + placed.card.name + " in the " + COLUMN_NAMES[columnIndex] +
+    " window: +" + placed.gain + " Light" + (placed.mix ? " (" + placed.mix + " mix)" : "") + ".";
+  game.banner = placed.mix && placed.mix !== "Resonance"
+    ? "✦ " + placed.mix.toUpperCase() + " BLOOM +" + placed.gain + " LIGHT ✦" : "";
+}
+function playerPlace(columnIndex) {
+  if (game.phase !== "player" || game.selected < 0) return;
+  const placed = placePanel(game, "player", game.selected, columnIndex);
+  if (!placed) { game.log = "Not enough energy for that pane — pick a cheaper card or end the turn."; renderTable(); return; }
+  announcePlacement("player", placed, columnIndex);
+  chime(placed.mix ? 1046 : 784);
+  renderTable();
+}
+function showEndScreen() {
+  const result = resultFor(game.playerScore, game.aiScore);
+  const endScreen = document.getElementById("end-screen");
+  endScreen.className = result === "loss" ? "loss" : "";
+  document.getElementById("end-rose").innerHTML = roseWindowSvg(8);
+  document.getElementById("end-title").textContent =
+    result === "win" ? "THE WINDOW BLAZES" : result === "loss" ? "THE LEAD GOES DARK" : "SHARED DAWN";
+  document.getElementById("end-score").textContent =
+    "You " + game.playerScore + " Light — Master Glazier " + game.aiScore + " Light";
+  document.getElementById("end-flavour").textContent =
+    result === "win" ? "Dawn pours through your glass. The commission, and the cathedral, are yours."
+    : result === "loss" ? "The Master's panes drink the dawn. Study his mixes and duel again."
+    : "Two glaziers, one dawn — the light belongs to you both.";
+  showScreen(result === "loss" ? "loss" : "win");
+  chime(result === "win" ? 1318 : 392);
+}
+function endPlayerTurn() {
+  if (game.phase !== "player") return;
+  game.phase = "ai";
+  game.banner = "";
+  game.log = "The Master Glazier raises his cutter…";
+  renderTable();
+  const stepAi = () => {
+    const move = aiBestMove(game);
+    if (move) {
+      const placed = placePanel(game, "ai", move.handIndex, move.column);
+      announcePlacement("ai", placed, move.column);
+      chime(523);
+      renderTable();
+      setTimeout(stepAi, 650);
+      return;
+    }
+    if (game.round >= TOTAL_ROUNDS) { game.phase = "over"; renderTable(); showEndScreen(); return; }
+    startNextRound(game);
+    game.log = "Round " + game.round + ": a new Commission — mix " + game.commission + ". Your move.";
+    renderTable();
+  };
+  setTimeout(stepAi, 550);
+}
+function restartGame(seed) {
+  game = newGame(seed || Math.floor(Math.random() * 100000));
+  showScreen("table");
+  renderTable();
+}
+
+/* ---------- deterministic screenshot states ---------- */
+function setupShotState(kind) {
+  game = newGame(7);
+  game.round = 3;
+  game.commission = "Violet";
+  game.playerScore = 21;
+  game.aiScore = 18;
+  game.energy = 2;
+  game.columns = [
+    [ { card: makeCard("Ruby", "Rose", 4, 2), owner: "player", mix: null, gain: 4 },
+      { card: makeCard("Sapphire", "Arch", 3, 1), owner: "player", mix: "Violet", gain: 7 } ],
+    [ { card: makeCard("Amber", "Spear", 3, 1), owner: "ai", mix: null, gain: 3 },
+      { card: makeCard("Sapphire", "Halo", 4, 2), owner: "ai", mix: "Verdant Glow", gain: 6 },
+      { card: makeCard("Verdant", "Rose", 3, 2), owner: "player", mix: "Resonance", gain: 4 } ],
+    [ { card: makeCard("Verdant", "Arch", 4, 2), owner: "ai", mix: null, gain: 4 },
+      { card: makeCard("Ruby", "Spear", 5, 3), owner: "player", mix: "Umber", gain: 7 } ],
+  ];
+  game.hand = [
+    makeCard("Ruby", "Halo", 4, 2), makeCard("Sapphire", "Rose", 5, 2),
+    makeCard("Amber", "Arch", 3, 1), makeCard("Verdant", "Spear", 4, 2),
+    makeCard("Ruby", "Arch", 2, 1),
+  ];
+  game.aiHand = [
+    makeCard("Amber", "Rose", 4, 2), makeCard("Verdant", "Halo", 3, 1),
+    makeCard("Sapphire", "Spear", 4, 2), makeCard("Ruby", "Rose", 3, 2),
+    makeCard("Amber", "Halo", 5, 3),
+  ];
+  game.selected = 1;
+  game.banner = "✦ VIOLET BLOOM +7 LIGHT ✦";
+  game.log = "You lay Pilgrim's Arch over Blood Rose: Violet mix, +7 Light.";
+  if (kind === "win") { game.round = 6; game.playerScore = 34; game.aiScore = 27; game.banner = ""; }
+  if (kind === "loss") { game.round = 6; game.playerScore = 24; game.aiScore = 33; game.banner = ""; }
+}
+
+/* ---------- self tests ---------- */
+function runSelfTests() {
+  const checks = [];
+  const expect = (name, condition) => checks.push({ name, ok: !!condition });
+  expect("ruby+sapphire mixes violet", mixColors("Ruby", "Sapphire") === "Violet");
+  expect("amber+sapphire mixes verdant glow", mixColors("Amber", "Sapphire") === "Verdant Glow");
+  expect("same colour resonates", mixColors("Ruby", "Ruby") === "Resonance");
+  const state = newGame(7);
+  expect("deck deals five-card hands", state.hand.length === 5 && state.aiHand.length === 5);
+  state.commission = "Violet";
+  state.hand = [makeCard("Sapphire", "Arch", 3, 1)];
+  state.columns[0] = [{ card: makeCard("Ruby", "Rose", 4, 2), owner: "player", mix: null, gain: 4 }];
+  const placed = placePanel(state, "player", 0, 0);
+  expect("commission mix scores light+4", placed && placed.gain === 7 && state.playerScore === 7);
+  expect("placing spends energy", state.energy === TURN_ENERGY - 1);
+  const poor = newGame(11);
+  poor.energy = 0;
+  expect("unaffordable card refused", placePanel(poor, "player", 0, 0) === null);
+  const aiState = newGame(13);
+  const before = aiState.aiScore;
+  const moves = aiTakeTurn(aiState);
+  expect("ai glazier plays a turn", moves.length > 0 && aiState.aiScore > before && aiState.aiEnergy < TURN_ENERGY);
+  expect("win and loss decided by light", resultFor(30, 20) === "win" && resultFor(20, 30) === "loss" && resultFor(20, 20) === "draw");
+  const roundState = newGame(17);
+  startNextRound(roundState);
+  expect("next round refills energy and hand", roundState.round === 2 && roundState.energy === TURN_ENERGY && roundState.hand.length === 5);
+  const passed = checks.filter((check) => check.ok).length;
+  const el = document.getElementById("test-result");
+  el.style.display = "block";
+  el.textContent = (passed === checks.length ? "TESTS PASS " : "TESTS FAIL ") + passed + "/" + checks.length +
+    " — " + checks.map((check) => (check.ok ? "✓ " : "✗ ") + check.name).join(" · ");
+  return passed === checks.length;
+}
+
+/* ---------- boot + input ---------- */
+function buildTitleScreen() {
+  document.getElementById("rose-window").innerHTML = roseWindowSvg(8);
+  const fan = document.getElementById("title-fan");
+  [makeCard("Ruby", "Rose", 4, 2), makeCard("Sapphire", "Arch", 5, 3),
+   makeCard("Amber", "Halo", 3, 1), makeCard("Verdant", "Spear", 4, 2)]
+    .forEach((card) => fan.appendChild(cardElement(card, {})));
+}
+document.getElementById("start-btn").addEventListener("click", () => { chime(880); restartGame(); });
+document.getElementById("again-btn").addEventListener("click", () => restartGame());
+document.getElementById("end-turn-btn").addEventListener("click", endPlayerTurn);
+document.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+  if (key >= "1" && key <= "5") selectCard(Number(key) - 1);
+  else if (key === "q") playerPlace(0);
+  else if (key === "w") playerPlace(1);
+  else if (key === "e") playerPlace(2);
+  else if (key === "enter") {
+    if (document.getElementById("title-screen").style.display !== "none") restartGame();
+    else endPlayerTurn();
+  }
+  else if (key === "r") restartGame();
+});
+const params = new URLSearchParams(window.location.search);
+buildTitleScreen();
+if (params.get("test") === "1") {
+  setupShotState("play");
+  showScreen("table");
+  renderTable();
+  runSelfTests();
+} else if (params.get("shot") === "title") {
+  showScreen("title");
+} else if (params.get("shot") === "play") {
+  setupShotState("play"); showScreen("table"); renderTable();
+} else if (params.get("shot") === "win") {
+  setupShotState("win"); showScreen("table"); renderTable(); showEndScreen();
+} else if (params.get("shot") === "loss") {
+  setupShotState("loss"); showScreen("table"); renderTable(); showEndScreen();
+} else {
+  showScreen("title");
+}
+</script>
+</body>
+</html>
